@@ -141,8 +141,8 @@ try {
   const mp = await m.newPage();
   await mp.goto(BASE + '/');
   await mp.click('.burger');
-  await mp.waitForSelector('#mobile-menu a[href="/vartist/"]', { state: 'visible', timeout: 2000 }).then(() => ok('мобільне меню відкривається'), () => fail('мобільне меню'));
-  await mp.click('#mobile-menu a[href="/vartist/"]');
+  await mp.waitForSelector('#mobile-menu a[href$="vartist/"]', { state: 'visible', timeout: 2000 }).then(() => ok('мобільне меню відкривається'), () => fail('мобільне меню'));
+  await mp.click('#mobile-menu a[href$="vartist/"]');
   await mp.waitForURL('**/vartist/');
   ok('перехід з мобільного меню');
   await mp.evaluate(() => window.scrollTo(0, 1200));

@@ -26,13 +26,26 @@ for (const f of modules) {
   for (const p of Array.isArray(result) ? result : [result]) pages.push(p);
 }
 
-const write = (p, html) => {
-  const file = p.endsWith('.html') ? path.join(out, p) : path.join(out, p, 'index.html');
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, html);
+// Внутрішні посилання робимо відносними (../assets/…), щоб сайт працював і в корені домену,
+// і в підпапці (наприклад, GitHub Pages: /autocityschool/dist/). 404.html лишається з
+// абсолютними шляхами, бо сервер віддає її за будь-якою адресою.
+const relativize = (html, depth) => {
+  const up = '../'.repeat(depth);
+  return html
+    .replace(/(href|src|action)="\/(?!\/)/g, (_, attr) => `${attr}="${up}`)
+    .replace(/(href|src|action)=""/g, '$1="./"')
+    .replace(/url=\/(?!\/)/g, `url=${up || './'}`)
+    .replace(/location\.replace\("\/(?!\/)/g, `location.replace("${up || './'}`);
 };
 
-for (const p of pages) write(p.file || p.path, page(p));
+const write = (p, html, { relative = true } = {}) => {
+  const file = p.endsWith('.html') ? path.join(out, p) : path.join(out, p, 'index.html');
+  const depth = path.relative(out, path.dirname(file)).split(path.sep).filter(Boolean).length;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, relative ? relativize(html, depth) : html);
+};
+
+for (const p of pages) write(p.file || p.path, page(p), { relative: !p.file });
 
 // 3. Перенаправлення зі старих адрес
 const redirectHtml = (to) => `<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><title>Сторінку перенесено</title><link rel="canonical" href="${SITE.url}${to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"></head><body><p>Сторінку перенесено: <a href="${to}">${esc(SITE.url + to)}</a></p><script>location.replace(${JSON.stringify(to)} + location.hash)</script></body></html>`;
