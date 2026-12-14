@@ -1,0 +1,12 @@
+{
+  "name": "autocityschool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сайт автошколи «Авто Сіті» — статичний генератор",
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "serve": "node src/serve.mjs",
+    "check": "node tests/check.mjs"
+  }
+}
